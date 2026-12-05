@@ -1,0 +1,41 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nextcloud verbinden",
+        "description": "Speichert Home-Assistant-Backups in deiner Nextcloud. Bei aktivierter Zwei-Faktor-Authentifizierung bitte in Nextcloud ein App-Passwort erstellen (Einstellungen → Sicherheit) und hier verwenden.",
+        "data": {
+          "host": "IP-Adresse oder URL",
+          "username": "Benutzername",
+          "password": "Passwort / App-Passwort",
+          "folder": "Backup-Ordner",
+          "verify_ssl": "SSL-Zertifikat prüfen"
+        },
+        "data_description": {
+          "host": "z. B. 192.168.1.10, 192.168.1.10:8080 oder https://cloud.example.de. Ohne http/https wird zuerst HTTPS, dann HTTP probiert.",
+          "folder": "Ordner in deiner Nextcloud, wird automatisch angelegt.",
+          "verify_ssl": "Bei selbstsignierten Zertifikaten deaktivieren."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Nextcloud neu anmelden",
+        "description": "Das Passwort für {username} ist nicht mehr gültig. Bitte neues Passwort oder App-Passwort eingeben.",
+        "data": {
+          "password": "Passwort / App-Passwort"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Keine Verbindung zum Server möglich.",
+      "invalid_auth": "Benutzername oder Passwort falsch (bei 2FA wird ein App-Passwort benötigt).",
+      "ssl_error": "SSL-Zertifikatsfehler. Bei selbstsignierten Zertifikaten 'SSL-Zertifikat prüfen' deaktivieren.",
+      "untrusted_domain": "Nextcloud verweigert den Zugriff über diese Adresse. Die IP/den Host in der config.php unter 'trusted_domains' eintragen.",
+      "not_nextcloud": "Unter dieser Adresse wurde keine Nextcloud gefunden.",
+      "unknown": "Unerwarteter Fehler, siehe Log."
+    },
+    "abort": {
+      "already_configured": "Dieses Nextcloud-Konto mit diesem Ordner ist bereits eingerichtet.",
+      "reauth_successful": "Neuanmeldung erfolgreich."
+    }
+  }
+}

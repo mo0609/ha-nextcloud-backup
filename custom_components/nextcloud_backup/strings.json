@@ -1,0 +1,41 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Nextcloud",
+        "description": "Store Home Assistant backups on your Nextcloud. If two-factor authentication is enabled, create an app password in Nextcloud (Settings → Security) and use it here.",
+        "data": {
+          "host": "IP address or URL",
+          "username": "Username",
+          "password": "Password / app password",
+          "folder": "Backup folder",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "host": "e.g. 192.168.1.10, 192.168.1.10:8080 or https://cloud.example.com. Without http/https, HTTPS is tried first, then HTTP.",
+          "folder": "Folder in your Nextcloud, created automatically.",
+          "verify_ssl": "Disable for self-signed certificates."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate Nextcloud",
+        "description": "The password for {username} is no longer valid. Please enter a new password or app password.",
+        "data": {
+          "password": "Password / app password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the server.",
+      "invalid_auth": "Invalid username or password (with 2FA you need an app password).",
+      "ssl_error": "SSL certificate error. Disable 'Verify SSL certificate' for self-signed certificates.",
+      "untrusted_domain": "Nextcloud refuses access via this address. Add the IP/host to 'trusted_domains' in Nextcloud's config.php.",
+      "not_nextcloud": "No Nextcloud found at this address.",
+      "unknown": "Unexpected error, see the log."
+    },
+    "abort": {
+      "already_configured": "This Nextcloud account and folder are already configured.",
+      "reauth_successful": "Re-authentication successful."
+    }
+  }
+}

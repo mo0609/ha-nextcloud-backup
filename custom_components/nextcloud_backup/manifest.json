@@ -1,0 +1,13 @@
+{
+  "domain": "nextcloud_backup",
+  "name": "Nextcloud Backup",
+  "codeowners": ["@mo0609"],
+  "config_flow": true,
+  "dependencies": ["backup"],
+  "documentation": "https://github.com/mo0609/ha-nextcloud-backup",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/mo0609/ha-nextcloud-backup/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}
