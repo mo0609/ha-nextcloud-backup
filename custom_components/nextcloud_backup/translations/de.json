@@ -23,6 +23,21 @@
         "data": {
           "password": "Passwort / App-Passwort"
         }
+      },
+      "reconfigure": {
+        "title": "Nextcloud neu konfigurieren",
+        "description": "Adresse, Anmeldung, Ordner oder SSL-Prüfung ändern. Passwort leer lassen, um das bisherige zu behalten. Backups im alten Ordner werden nicht verschoben.",
+        "data": {
+          "host": "IP-Adresse oder URL",
+          "username": "Benutzername",
+          "password": "Passwort / App-Passwort",
+          "folder": "Backup-Ordner",
+          "verify_ssl": "SSL-Zertifikat prüfen"
+        },
+        "data_description": {
+          "password": "Leer lassen, um das bisherige Passwort zu behalten.",
+          "folder": "Ordner in deiner Nextcloud, wird automatisch angelegt."
+        }
       }
     },
     "error": {
@@ -35,7 +50,8 @@
     },
     "abort": {
       "already_configured": "Dieses Nextcloud-Konto mit diesem Ordner ist bereits eingerichtet.",
-      "reauth_successful": "Neuanmeldung erfolgreich."
+      "reauth_successful": "Neuanmeldung erfolgreich.",
+      "reconfigure_successful": "Konfiguration aktualisiert."
     }
   }
 }

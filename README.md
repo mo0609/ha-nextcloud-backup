@@ -12,7 +12,14 @@ Custom Integration, die deine Nextcloud als **Backup-Speicherort** in Home Assis
 - Werden alte Backups gelöscht (manuell oder durch die automatische Aufbewahrung von HA), werden sie
   **sofort auch aus dem Nextcloud-Papierkorb entfernt**. Dabei werden auch übrig gebliebene alte Backups
   (`.tar` / `.metadata.json` aus dem Backup-Ordner) mit aufgeräumt. Andere Dateien im Papierkorb bleiben unberührt.
+- Nach jedem Backup werden außerdem Backups, die du direkt in der Nextcloud gelöscht hast, aus dem
+  Papierkorb entfernt.
 - Download/Wiederherstellung direkt aus der Nextcloud
+- **Neu konfigurieren** ohne Löschen: Einstellungen → Geräte & Dienste → Nextcloud Backup → ⋮ →
+  „Neu konfigurieren“ – IP/URL, Benutzer, Passwort, Ordner und SSL-Prüfung ändern (Passwort leer lassen = bleibt).
+  Backups im alten Ordner werden dabei nicht verschoben.
+- Upload-Fortschritt wird in Home Assistant angezeigt (neuere HA-Versionen)
+- Eigenes Icon (wird von neueren HA-Versionen direkt aus der Integration geladen)
 - Neu-Anmeldung, falls sich das Passwort ändert
 
 > Schnellere Protokolle als WebDAV bietet Nextcloud nicht an – Chunked Upload v2 ist der schnellste

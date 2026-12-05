@@ -8,7 +8,7 @@ if chunked uploads are not available.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 import json
 import logging
 from typing import Any
@@ -82,6 +82,17 @@ class NotFound(NextcloudError):
 def _q(path: str) -> str:
     """URL-encode a relative path (keeps slashes)."""
     return quote(path.strip("/"), safe="/")
+
+
+async def _count_progress(
+    stream: AsyncIterator[bytes], progress: Callable[[int], None]
+) -> AsyncIterator[bytes]:
+    """Pass the stream through while reporting the number of bytes read."""
+    sent = 0
+    async for data in stream:
+        sent += len(data)
+        progress(sent)
+        yield data
 
 
 class NextcloudClient:
@@ -291,7 +302,11 @@ class NextcloudClient:
     # ------------------------------------------------------------------ upload
 
     async def async_upload(
-        self, path: str, stream: AsyncIterator[bytes], total_size: int | None = None
+        self,
+        path: str,
+        stream: AsyncIterator[bytes],
+        total_size: int | None = None,
+        progress: Callable[[int], None] | None = None,
     ) -> None:
         """Upload a (large) file from an async byte stream.
 
@@ -308,7 +323,7 @@ class NextcloudClient:
                 status = resp.status
             if status in (200, 201):
                 try:
-                    await self._upload_chunked(upload_id, path, stream, total_size)
+                    await self._upload_chunked(upload_id, path, stream, total_size, progress)
                 except BaseException:
                     await self._abort_upload(upload_id)
                     raise
@@ -325,6 +340,8 @@ class NextcloudClient:
         if total_size:
             headers["OC-Total-Length"] = str(total_size)
             headers["Content-Length"] = str(total_size)
+        if progress is not None:
+            stream = _count_progress(stream, progress)
         resp = await self._request(
             "PUT",
             self.files_url(path),
@@ -341,6 +358,7 @@ class NextcloudClient:
         path: str,
         stream: AsyncIterator[bytes],
         total_size: int | None,
+        progress: Callable[[int], None] | None = None,
     ) -> None:
         destination = str(self.files_url(path))
         buffer = bytearray()
@@ -377,6 +395,8 @@ class NextcloudClient:
                     await asyncio.sleep(2 * attempt)
             sent += len(data)
             _LOGGER.debug("Uploaded chunk %s (%s bytes total)", name, sent)
+            if progress is not None:
+                progress(sent)
 
         async for data in stream:
             buffer.extend(data)

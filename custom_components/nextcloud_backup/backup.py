@@ -139,6 +139,19 @@ class NextcloudBackupAgent(BackupAgent):
             raise _not_found(backup_id)
         return meta
 
+    async def _purge_trash(self, paths: list[str]) -> int:
+        """Remove the given paths and leftover backups of our folder from the trash.
+
+        Never fails: the backup operation itself already succeeded.
+        """
+        try:
+            return await self._client.async_purge_trash(
+                paths, folder=self._data.folder, suffixes=(".tar", METADATA_SUFFIX)
+            )
+        except NextcloudError as err:
+            _LOGGER.warning("Cleaning up the Nextcloud trash bin failed: %s", err)
+            return 0
+
     # ---------------------------------------------------------- agent API
 
     @handle_errors
@@ -163,7 +176,19 @@ class NextcloudBackupAgent(BackupAgent):
         await self._client.async_ensure_folder(self._data.folder)
         stream = await open_stream()
         _LOGGER.info("Uploading backup %s (%s bytes) to Nextcloud", file_name, backup.size)
-        await self._client.async_upload(self._path(file_name), stream, backup.size)
+        on_progress = kwargs.get("on_progress")
+        progress_cb = None
+        if callable(on_progress):
+
+            def progress_cb(sent: int) -> None:
+                try:
+                    on_progress(bytes_uploaded=sent)
+                except Exception:  # noqa: BLE001
+                    _LOGGER.debug("Progress callback failed", exc_info=True)
+
+        await self._client.async_upload(
+            self._path(file_name), stream, backup.size, progress=progress_cb
+        )
         meta = {"file": file_name, "backup": backup.as_dict()}
         await self._client.async_put_bytes(
             self._path(self._meta_name(backup.backup_id)),
@@ -171,6 +196,9 @@ class NextcloudBackupAgent(BackupAgent):
         )
         self._data.invalidate_cache()
         _LOGGER.info("Backup %s uploaded to Nextcloud", file_name)
+        # Backups deleted directly in Nextcloud end up in the trash bin: clean them up.
+        if removed := await self._purge_trash([]):
+            _LOGGER.info("Removed %s old backup entries from the Nextcloud trash bin", removed)
 
     @handle_errors
     async def async_delete_backup(self, backup_id: str, **kwargs: Any) -> None:
@@ -180,17 +208,11 @@ class NextcloudBackupAgent(BackupAgent):
         for path in paths:
             await self._client.async_delete(path)
         self._data.invalidate_cache()
-        try:
-            removed = await self._client.async_purge_trash(
-                paths, folder=self._data.folder, suffixes=(".tar", METADATA_SUFFIX)
-            )
-            _LOGGER.info(
-                "Deleted backup %s and removed %s entries from the Nextcloud trash bin",
-                meta["file"], removed,
-            )
-        except NextcloudError as err:
-            # The backup itself is gone; do not fail the delete because of the trash.
-            _LOGGER.warning("Backup deleted, but emptying it from trash bin failed: %s", err)
+        removed = await self._purge_trash(paths)
+        _LOGGER.info(
+            "Deleted backup %s and removed %s entries from the Nextcloud trash bin",
+            meta["file"], removed,
+        )
 
     @handle_errors
     async def async_list_backups(self, **kwargs: Any) -> list[AgentBackup]:

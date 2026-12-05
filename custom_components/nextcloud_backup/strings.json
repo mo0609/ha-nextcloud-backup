@@ -23,6 +23,21 @@
         "data": {
           "password": "Password / app password"
         }
+      },
+      "reconfigure": {
+        "title": "Reconfigure Nextcloud",
+        "description": "Change the address, login, folder or SSL check. Leave the password empty to keep the current one. Backups already stored in the old folder are not moved.",
+        "data": {
+          "host": "IP address or URL",
+          "username": "Username",
+          "password": "Password / app password",
+          "folder": "Backup folder",
+          "verify_ssl": "Verify SSL certificate"
+        },
+        "data_description": {
+          "password": "Leave empty to keep the current password.",
+          "folder": "Folder in your Nextcloud, created automatically."
+        }
       }
     },
     "error": {
@@ -35,7 +50,8 @@
     },
     "abort": {
       "already_configured": "This Nextcloud account and folder are already configured.",
-      "reauth_successful": "Re-authentication successful."
+      "reauth_successful": "Re-authentication successful.",
+      "reconfigure_successful": "Configuration updated."
     }
   }
 }
